@@ -1,0 +1,64 @@
+diff --git a/OvmfPkg/Library/QemuBootOrderLib/QemuBootOrderLib.c b/OvmfPkg/Library/QemuBootOrderLib/QemuBootOrderLib.c
+index 2fe6ab3..0eab3ba 100644
+--- a/OvmfPkg/Library/QemuBootOrderLib/QemuBootOrderLib.c
++++ b/OvmfPkg/Library/QemuBootOrderLib/QemuBootOrderLib.c
+@@ -1709,7 +1709,9 @@ FreeFwCfg:
+   Attempt to retrieve the "bootorder" fw_cfg file from QEMU. Translate
+   the OpenFirmware device paths therein to UEFI device path fragments.
+ 
+-  On Success store the device path in VMMBootOrderNNNN variables.
++  Remove stale VMMBootOrderNNNN variables left by older OVMF builds. Do not
++  store new ones; standard firmware boot order is handled separately by
++  SetBootOrderFromQemu().
+ **/
+ VOID
+ EFIAPI
+@@ -1729,6 +1731,30 @@ StoreQemuBootOrder (
+   UINTN                 VariableIndex = 0;
+   CHAR16                VariableName[20];
+ 
++  //
++  // VMAware and similar scanners flag any UEFI variable whose name starts with
++  // "VMM". Older OVMF builds stored the QEMU boot order in VMMBootOrderNNNN
++  // variables. Delete every such variable on each boot and never write new
++  // ones. The standard QEMU boot order path (SetBootOrderFromQemu) is separate
++  // and is not affected by this cleanup.
++  //
++  for (VariableIndex = 0; VariableIndex < 0x100; VariableIndex++) {
++    UnicodeSPrint (
++      VariableName,
++      sizeof (VariableName),
++      L"VMMBootOrder%04x",
++      VariableIndex
++      );
++    gRT->SetVariable (
++           VariableName,
++           &gVMMBootOrderGuid,
++           0,
++           0,
++           NULL
++           );
++  }
++  VariableIndex = 0;
++
+   Status = QemuFwCfgFindFile ("bootorder", &FwCfgItem, &FwCfgSize);
+   if (RETURN_ERROR (Status)) {
+     return;
+@@ -1798,13 +1824,10 @@ StoreQemuBootOrder (
+         VariableIndex++
+         );
+       DEBUG ((DEBUG_INFO, "%a: %s = %s\n", __func__, VariableName, Translated));
+-      gRT->SetVariable (
+-             VariableName,
+-             &gVMMBootOrderGuid,
+-             EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS,
+-             GetDevicePathSize (DevicePath),
+-             DevicePath
+-             );
++      //
++      // Do not write VMMBootOrderNNNN variables. They are not required for
++      // GRUB/shim and are only an optional ordering hint for systemd-boot.
++      //
+       FreePool (DevicePath);
+     }
+ 
