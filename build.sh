@@ -8,7 +8,7 @@ cd pve-edk2-firmware
 # pve8
 #git reset --hard d6d1dfa76c6eb6e27c0cd873e902c4387571bd3a
 # pve9 
-git reset --hard 224fdd7df4e9aedea8b6821eb44545cf9c247584
+git reset --hard f37039e52d228a7844a90aa2aaf1e161ebd04fcd
 sudo apt install devscripts -y
 yes | sudo mk-build-deps --install
 git submodule update --init --recursive
