@@ -18,9 +18,6 @@ cd edk2
 meson subprojects download
 chmod +x sedPatch-pve-edk2-firmware-anti-dection.sh
 bash sedPatch-pve-edk2-firmware-anti-dection.sh
-patch -p1 < ../../ovmf-nvram-clean.patch || {
-    exit 1
-}
 git diff > edk2-autoGenPatch.patch
 cp edk2-autoGenPatch.patch ../
 cd ..
