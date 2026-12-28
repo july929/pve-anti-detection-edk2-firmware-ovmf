@@ -12,7 +12,7 @@ git reset --hard 224fdd7df4e9aedea8b6821eb44545cf9c247584
 sudo apt install devscripts -y
 yes | sudo mk-build-deps --install
 git submodule update --init --recursive
-cp ../Logo.bmp debian/Logo.bmp
+cp ../splash.bmp debian/Logo.bmp
 cp ../sedPatch-pve-edk2-firmware-anti-dection.sh edk2/
 cd edk2
 meson subprojects download
